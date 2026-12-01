@@ -1,0 +1,15 @@
+## Interface: 120107, 120105, 50504, 16001
+## Title: EasyFind [AuctionMaster]
+## Notes: AuctionMaster's prices in EasyFind: on item rows, on your bags, bank and alts' items with each character's net worth, on Notes' shopping lists and on an item's sources page. Requires AuctionMaster.
+## Author: justawower
+## Version: 1.0.0
+## IconTexture: Interface\AddOns\EasyFind\textures\SpyglassMinimap
+## Group: EasyFind
+## Category: UI
+## Dependencies: EasyFind
+## OptionalDeps: AuctionMaster
+## SavedVariables: EasyFindAuctionMasterDB
+## DefaultState: enabled
+
+Locales/enUS.lua
+AuctionMaster.lua
