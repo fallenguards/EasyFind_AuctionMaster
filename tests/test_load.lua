@@ -58,7 +58,7 @@ function tests.settingsPage_builds()
     w:extension().settings({}, kit)
     local kinds = {}
     for _, c in ipairs(kit.made) do kinds[#kinds + 1] = c.kind end
-    H.assertEq(table.concat(kinds, ","), "title,choice", "title and the row price choice")
+    H.assertEq(table.concat(kinds, ","), "title,choice,checkbox", "title, the row price choice, the craft cost switch")
     H.assertEq(kit.made[2].default, "market", "market value by default")
     H.assertEq(#kit.made[2].choices, 3, "market, lowest, off")
 end

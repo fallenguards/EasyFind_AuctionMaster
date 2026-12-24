@@ -9,6 +9,7 @@ globals = {
 read_globals = {
     "EasyFind", "AuctionMaster",
     "C_AddOns", "IsAddOnLoaded", "C_CurrencyInfo", "GetCoinTextureString", "CreateFrame",
+    "C_TradeSkillUI", "C_Timer", "C_Item", "wipe",
 }
 
 -- WoW callbacks have fixed signatures; unused args are normal.

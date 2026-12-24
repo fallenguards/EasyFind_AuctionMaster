@@ -14,3 +14,4 @@
 
 Locales/enUS.lua
 AuctionMaster.lua
+Crafts.lua

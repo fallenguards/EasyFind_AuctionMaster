@@ -227,6 +227,7 @@ function H.load(opts)
         w.printed[#w.printed + 1] = table.concat(parts, " ")
     end
     env.CreateFrame = function() return NewFrame(w) end
+    env.wipe = function(t) for k in pairs(t) do t[k] = nil end return t end
     env.C_CurrencyInfo = { GetCoinTextureString = function(copper) return copper .. "c" end }
 
     local am = opts.amData or H.AmData()

@@ -47,6 +47,16 @@ local function Coins(copper)
     return tostring(copper)
 end
 
+-- Recipe rows (Crafts.lua): the row price's kind, market value while it is off.
+-- By item string: a bare id prices no equipment.
+local function CraftPrice(itemID)
+    local kind = DB().rowPrice == "lowest" and "lowest" or "market"
+    return AM[kind] and AM[kind]("item:" .. itemID) or nil
+end
+
+ns.Host = { KEY = KEY, DB = DB, Coins = Coins, UnitPrice = CraftPrice, MadePrice = CraftPrice,
+            Ready = function() return AM.market ~= nil end }
+
 -- How old the item's last scanned price is, nil when unknown.
 local function AgeText(item)
     local age = AM.age(item)
@@ -115,6 +125,7 @@ end
 -- ==== registration ===========================================================
 
 local function RefreshAll()
+    if ns.Crafts then ns.Crafts.Forget() end
     API.RefreshRowDecorations()
     API.RefreshPrices(KEY)
 end
@@ -127,7 +138,7 @@ local ROW_CHOICES = {
 
 local function SetRowPrice(kind)
     if kind == DEFAULT_ROW_PRICE then DB().rowPrice = nil else DB().rowPrice = kind end
-    API.RefreshRowDecorations()
+    RefreshAll()
 end
 
 local function Start()
@@ -142,9 +153,17 @@ local function Start()
             local choice = kit.Choice(page, L["OPT_ROW_PRICE"], ROW_CHOICES, RowPriceKind, SetRowPrice,
                 L["OPT_ROW_PRICE_TIP"], DEFAULT_ROW_PRICE)
             choice:SetPoint("TOPLEFT", below, "BOTTOMLEFT", -8, -8)   -- its label under the title's first letter
+            local craft = kit.Checkbox(page, L["OPT_CRAFT"],
+                function() return DB().craftCost ~= false end,
+                function(on)
+                    if on then DB().craftCost = nil else DB().craftCost = false end
+                    RefreshAll()
+                end)
+            craft:SetPoint("TOPLEFT", choice, "BOTTOMLEFT", 0, -4)
         end,
     })
     API.RegisterRowDecorator({ id = KEY, slot = "price", label = L["DECOR_LABEL"], text = RowText })
+    if ns.Crafts then ns.Crafts.Start() end
     API.RegisterPriceSource(KEY, { label = L["EXT_NAME"], sources = PRICE_KINDS, price = ListPrice })
     if API.RegisterItemSources then API.RegisterItemSources(KEY, SourceRows) end
     -- Told once per finished scan or search, never per auction.

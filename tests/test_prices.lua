@@ -127,6 +127,20 @@ function tests.age_wording()
     end
 end
 
+-- ==== recipe rows ===========================================================
+
+-- What a recipe makes and takes, by item string: AuctionMaster prices
+-- equipment per item level and answers nil to its bare id.
+function tests.craftPrices_equipmentByItsItemString()
+    local w = H.load():login()
+    local Host = w.ns.Host
+    H.assertEq(Host.MadePrice(H.GEAR), 4000, "crafted gear has its market value")
+    H.assertEq(Host.UnitPrice(2589), 120, "a reagent")
+    w:db().rowPrice = "lowest"
+    H.assertEq(Host.UnitPrice(2589), 99, "the lowest price when the rows show it")
+    H.assertNil(Host.MadePrice(424242), "an item AuctionMaster does not know")
+end
+
 -- ==== a finished scan =======================================================
 
 -- One repaint per scan: shown rows and Notes' lists, never a row rebuild.
