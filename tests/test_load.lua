@@ -58,9 +58,50 @@ function tests.settingsPage_builds()
     w:extension().settings({}, kit)
     local kinds = {}
     for _, c in ipairs(kit.made) do kinds[#kinds + 1] = c.kind end
-    H.assertEq(table.concat(kinds, ","), "title,choice,checkbox", "title, the row price choice, the craft cost switch")
+    H.assertEq(table.concat(kinds, ","), "title,choice", "title and the row price choice")
     H.assertEq(kit.made[2].default, "market", "market value by default")
     H.assertEq(#kit.made[2].choices, 3, "market, lowest, off")
+end
+
+-- With another price extension on, EasyFind's pick of whose price the rows
+-- show sits on the page too, among the dropdowns.
+function tests.settingsPage_carriesThePricePick_whenEasyFindOffersIt()
+    local w = H.load():login()
+    local kit = H.Kit()
+    function kit.RowPriceFrom()
+        local control = { kind = "pricepick" }
+        function control:SetPoint() end
+        kit.made[#kit.made + 1] = control
+        return control
+    end
+    w:extension().settings({}, kit)
+    local kinds = {}
+    for _, c in ipairs(kit.made) do kinds[#kinds + 1] = c.kind end
+    H.assertEq(table.concat(kinds, ","), "title,choice,pricepick")
+end
+
+-- Recipe costs need the client's schematics (retail, WoW Forever) and
+-- EasyFind's craft slot (MINOR 21): the decorator and its switch come together.
+function tests.craftCost_decoratorAndSwitch_whereRecipeRowsCarryIt()
+    local w = H.load({ minor = 21, schematics = true }):login()
+    H.assertEq(#w.api.decorators, 2, "the price and the craft cost")
+    local craft = w.api.decorators[2]
+    H.assertTrue(craft.slot == "craft" and craft.extension == "auctionmaster", "the craft slot, under the extension")
+    H.assertEq(table.concat(w.api.bad, "; "), "", "every field one EasyFind knows, of its type")
+    local kit = H.Kit()
+    w:extension().settings({}, kit)
+    H.assertEq(kit.made[#kit.made].label, "Craft cost on recipe rows", "its switch closes the page")
+    H.assertEq(#kit.made, 3, "title, the row price choice, the craft cost switch")
+end
+
+function tests.craftCost_olderEasyFind_orNoSchematics_noDecoratorNoSwitch()
+    for _, opts in ipairs({ { minor = 20, schematics = true }, { minor = 21 } }) do
+        local w = H.load(opts):login()
+        H.assertEq(#w.api.decorators, 1, "the price alone")
+        local kit = H.Kit()
+        w:extension().settings({}, kit)
+        H.assertEq(#kit.made, 2, "no switch for what the rows cannot show")
+    end
 end
 
 function tests.noEasyFind_nothingRegistered_noError()

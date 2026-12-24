@@ -153,13 +153,23 @@ local function Start()
             local choice = kit.Choice(page, L["OPT_ROW_PRICE"], ROW_CHOICES, RowPriceKind, SetRowPrice,
                 L["OPT_ROW_PRICE_TIP"], DEFAULT_ROW_PRICE)
             choice:SetPoint("TOPLEFT", below, "BOTTOMLEFT", -8, -8)   -- its label under the title's first letter
-            local craft = kit.Checkbox(page, L["OPT_CRAFT"],
-                function() return DB().craftCost ~= false end,
-                function(on)
-                    if on then DB().craftCost = nil else DB().craftCost = false end
-                    RefreshAll()
-                end)
-            craft:SetPoint("TOPLEFT", choice, "BOTTOMLEFT", 0, -4)
+            local anchor = choice
+            -- Another price extension on: whose price the rows show (EasyFind 5.17.0).
+            local pick = kit.RowPriceFrom and kit.RowPriceFrom(page)
+            if pick then
+                pick:SetPoint("TOPLEFT", choice, "BOTTOMLEFT", 0, -4)
+                anchor = pick
+            end
+            -- Only where recipe rows carry a cost.
+            if ns.Crafts and ns.Crafts.Available() then
+                local craft = kit.Checkbox(page, L["OPT_CRAFT"],
+                    function() return DB().craftCost ~= false end,
+                    function(on)
+                        if on then DB().craftCost = nil else DB().craftCost = false end
+                        RefreshAll()
+                    end)
+                craft:SetPoint("TOPLEFT", anchor, "BOTTOMLEFT", 0, -4)
+            end
         end,
     })
     API.RegisterRowDecorator({ id = KEY, slot = "price", label = L["DECOR_LABEL"], text = RowText })

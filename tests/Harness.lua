@@ -213,7 +213,8 @@ end
 
 -- opts: api = false (no EasyFind), minor (EasyFind's API MINOR, 14),
 -- am = false (AuctionMaster not loaded), amData (H.AmData() changed),
--- strip = { names } (AuctionMaster.API functions left out), saved (EasyFindAuctionMasterDB).
+-- strip = { names } (AuctionMaster.API functions left out), saved (EasyFindAuctionMasterDB),
+-- schematics = true (a client with recipe schematics: retail, WoW Forever).
 function H.load(opts)
     opts = opts or {}
     local w = setmetatable({ printed = {}, frames = {} }, World)
@@ -230,6 +231,9 @@ function H.load(opts)
     env.wipe = function(t) for k in pairs(t) do t[k] = nil end return t end
     env.C_CurrencyInfo = { GetCoinTextureString = function(copper) return copper .. "c" end }
 
+    if opts.schematics then
+        env.C_TradeSkillUI = { GetRecipeSchematic = function() error("no recipe") end }
+    end
     local am = opts.amData or H.AmData()
     w.am = am
     local amLoaded = opts.am ~= false
