@@ -173,10 +173,48 @@ function World:fire(event, ...)
     end
 end
 
-function World:login()
+-- Runs every timer due within the next `seconds`, earliest first.
+function World:advance(seconds)
+    local stop = self.now + (seconds or 0)
+    while true do
+        local due
+        for i, t in ipairs(self.timers) do
+            if t.at <= stop and (not due or t.at < self.timers[due].at) then due = i end
+        end
+        if not due then break end
+        local t = table.remove(self.timers, due)
+        self.now = t.at
+        t.fn()
+    end
+    self.now = stop
+end
+
+-- Logs in: the login and entering-world events, then up to `seconds` of waiting.
+function World:login(seconds)
     self.loggedIn = true
     self:fire("PLAYER_LOGIN")
+    self:fire("PLAYER_ENTERING_WORLD", true, false)
+    self:advance(seconds)
     return self
+end
+
+-- A /reload: the same events, the world entered with no login.
+function World:reload(seconds)
+    self.loggedIn = true
+    self:fire("PLAYER_LOGIN")
+    self:fire("PLAYER_ENTERING_WORLD", false, true)
+    self:advance(seconds)
+    return self
+end
+
+-- The names the newer EasyFind notice holds, and its lines in chat.
+function World:newer()
+    local need = rawget(self.env, "EasyFindNewerNeeded")
+    local lines = {}
+    for _, line in ipairs(self.printed) do
+        if line:find("Update EasyFind to", 1, true) then lines[#lines + 1] = line end
+    end
+    return need and need.names or {}, lines
 end
 
 function World:extension() return self.api.extensions[H.KEY] end
@@ -227,7 +265,7 @@ end
 -- schematics = true (a client with recipe schematics: retail, WoW Forever).
 function H.load(opts)
     opts = opts or {}
-    local w = setmetatable({ printed = {}, frames = {} }, World)
+    local w = setmetatable({ printed = {}, frames = {}, timers = {}, now = 0 }, World)
     local env = setmetatable({}, { __index = _G })
     env._G = env
     w.env = env
@@ -239,6 +277,8 @@ function H.load(opts)
     end
     env.CreateFrame = function() return NewFrame(w) end
     env.IsLoggedIn = function() return w.loggedIn == true end
+    env.GetTime = function() return w.now end
+    env.C_Timer = { After = function(sec, fn) w.timers[#w.timers + 1] = { at = w.now + sec, fn = fn } end }
     env.wipe = function(t) for k in pairs(t) do t[k] = nil end return t end
     env.C_CurrencyInfo = { GetCoinTextureString = function(copper) return copper .. "c" end }
 

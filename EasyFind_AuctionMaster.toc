@@ -14,5 +14,6 @@
 
 Locales/enUS.lua
 Guard.lua
+Newer.lua
 AuctionMaster.lua
 Crafts.lua

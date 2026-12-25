@@ -106,13 +106,15 @@ end
 
 function tests.noEasyFind_nothingRegistered_noError()
     local w = H.load({ api = false })
-    H.assertEq(#w.frames, 0, "no frames")
+    H.assertEq(#w.frames, 1, "the newer EasyFind notice's frame alone")
+    w:login(120)
     H.assertEq(#w.printed, 0, "nothing said")
 end
 
 function tests.noAuctionMaster_nothingRegistered_nothingSaid()
     local w = H.load({ am = false })
-    H.assertEq(#w.frames, 0, "no frames")
+    H.assertEq(#w.frames, 1, "the newer EasyFind notice's frame alone")
+    w:login(120)
     H.assertEq(Count(w.api.extensions), 0, "no extension")
     H.assertEq(#w.printed, 0, "a player without AuctionMaster hears nothing")
 end

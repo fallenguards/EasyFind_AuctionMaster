@@ -27,6 +27,7 @@ L["AGE_DAY"] = "seen 1 day ago"
 L["AGE_DAYS_FMT"] = "seen %d days ago"
 
 L["NEEDS_EASYFIND_FMT"] = "Needs EasyFind %s or later: update EasyFind."
+L["NEWER_EASYFIND_FMT"] = "Update EasyFind to %s or later for the newest features of %s."
 L["NOT_READY"] = "AuctionMaster's prices are not available. Update AuctionMaster."
 
 L["OPT_CRAFT"] = "Craft cost on recipe rows"

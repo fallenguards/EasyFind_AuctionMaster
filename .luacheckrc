@@ -4,12 +4,13 @@ exclude_files = { "dev/" }
 
 globals = {
     "EasyFindAuctionMasterDB",
+    "EasyFindNewerNeeded",
 }
 
 read_globals = {
     "EasyFind", "AuctionMaster",
     "C_AddOns", "IsAddOnLoaded", "GetAddOnMetadata", "IsLoggedIn", "C_CurrencyInfo", "GetCoinTextureString", "CreateFrame",
-    "C_TradeSkillUI", "C_Timer", "C_Item", "wipe",
+    "C_TradeSkillUI", "C_Timer", "GetTime", "C_Item", "wipe",
 }
 
 -- WoW callbacks have fixed signatures; unused args are normal.
