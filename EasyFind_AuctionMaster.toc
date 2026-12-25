@@ -2,7 +2,7 @@
 ## Title: EasyFind [AuctionMaster]
 ## Notes: AuctionMaster's prices in EasyFind: on item rows, on your bags, bank and alts' items with each character's net worth, on Notes' shopping lists and on an item's sources page. Requires AuctionMaster.
 ## Author: justawower
-## Version: 1.0.0
+## Version: 1.1.0
 ## X-Curse-Project-ID: 1846140
 ## IconTexture: Interface\AddOns\EasyFind\textures\SpyglassMinimap
 ## Group: EasyFind
