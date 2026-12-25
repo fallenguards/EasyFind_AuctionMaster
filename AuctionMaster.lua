@@ -3,7 +3,7 @@
 -- AuctionMaster.API, which only reads; nothing of AuctionMaster's is copied.
 local _, ns = ...
 local API = EasyFind and EasyFind.API
-if not (API and API.VERSION == 1) then return end
+if ns.tooOld or not (API and API.VERSION == 1) then return end
 
 local L = ns.L
 local sformat, floor = string.format, math.floor
@@ -184,8 +184,6 @@ local events = CreateFrame("Frame")
 events:RegisterEvent("PLAYER_LOGIN")
 events:SetScript("OnEvent", function(self)
     self:UnregisterEvent("PLAYER_LOGIN")
-    -- Notes' prices (RegisterPriceSource) came in MINOR 7.
-    if (API.MINOR or 0) < 7 then return Print(L["NEEDS_EASYFIND"]) end
     if not Bind() then return Print(L["NOT_READY"]) end
     Start()
 end)

@@ -38,6 +38,12 @@ function H.Toc()
     return fields, files
 end
 
+-- The version in the EasyFind checkout's toc, nil when none is found.
+function H.EasyFindVersion()
+    local toc = Read(H.EASYFIND_ROOT .. "/EasyFind.toc")
+    return toc and toc:match("## Version:%s*([^\r\n]+)")
+end
+
 -- EasyFind's own field lists and MINOR, read from its Core/API.lua; nil
 -- when no checkout is found.
 function H.EasyFindApi()
@@ -168,6 +174,7 @@ function World:fire(event, ...)
 end
 
 function World:login()
+    self.loggedIn = true
     self:fire("PLAYER_LOGIN")
     return self
 end
@@ -188,6 +195,8 @@ local function NewFrame(w)
     function f:SetScript(which, fn) self.scripts[which] = fn end
     function f:RegisterEvent(e) self.events[e] = true end
     function f:UnregisterEvent(e) self.events[e] = nil end
+    function f:UnregisterAllEvents() self.events = {} end
+    function f:Hide() end
     w.frames[#w.frames + 1] = f
     return f
 end
@@ -211,7 +220,8 @@ function H.Kit()
     return kit
 end
 
--- opts: api = false (no EasyFind), minor (EasyFind's API MINOR, 14),
+-- opts: api = false (no EasyFind.API), minor (EasyFind's API MINOR, 14),
+-- easyfind (the version in EasyFind's toc; none: one Guard.lua cannot read),
 -- am = false (AuctionMaster not loaded), amData (H.AmData() changed),
 -- strip = { names } (AuctionMaster.API functions left out), saved (EasyFindAuctionMasterDB),
 -- schematics = true (a client with recipe schematics: retail, WoW Forever).
@@ -228,6 +238,7 @@ function H.load(opts)
         w.printed[#w.printed + 1] = table.concat(parts, " ")
     end
     env.CreateFrame = function() return NewFrame(w) end
+    env.IsLoggedIn = function() return w.loggedIn == true end
     env.wipe = function(t) for k in pairs(t) do t[k] = nil end return t end
     env.C_CurrencyInfo = { GetCoinTextureString = function(copper) return copper .. "c" end }
 
@@ -237,7 +248,14 @@ function H.load(opts)
     local am = opts.amData or H.AmData()
     w.am = am
     local amLoaded = opts.am ~= false
-    env.C_AddOns = { IsAddOnLoaded = function(name) return name == "AuctionMaster" and amLoaded end }
+    local title = H.Toc().Title
+    env.C_AddOns = {
+        IsAddOnLoaded = function(name) return name == "AuctionMaster" and amLoaded end,
+        GetAddOnMetadata = function(addon, field)
+            if addon == "EasyFind" and field == "Version" then return opts.easyfind end
+            if addon == H.ADDON and field == "Title" then return title end
+        end,
+    }
     if amLoaded then
         env.AuctionMaster = FakeAM(am)
         for _, name in ipairs(opts.strip or {}) do env.AuctionMaster.API[name] = nil end

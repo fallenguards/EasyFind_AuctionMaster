@@ -13,5 +13,6 @@
 ## DefaultState: enabled
 
 Locales/enUS.lua
+Guard.lua
 AuctionMaster.lua
 Crafts.lua
