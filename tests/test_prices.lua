@@ -52,6 +52,18 @@ function tests.choice_storesOnlyWhatDiffersFromTheDefault()
     H.assertNil(w:db().rowPrice, "the default saves nothing")
 end
 
+function tests.resetToDefault_putsThePagesSettingsBack()
+    local w = H.load({ saved = { rowPrice = "lowest", craftCost = false } }):login()
+    local kit = H.Kit()
+    w:extension().settings({}, kit)
+    local before = w.api.decorRefreshes or 0
+    w:extension().resetSettings()
+    H.assertEq(kit.made[2].get(), "market", "the row price")
+    H.assertNil(w:db().rowPrice)
+    H.assertNil(w:db().craftCost, "craft cost on again")
+    H.assertTrue((w.api.decorRefreshes or 0) > before, "the shown rows repaint")
+end
+
 function tests.savedJunk_fallsBackToMarket()
     local w = H.load({ saved = { rowPrice = 42 } }):login()
     H.assertEq(w:decorator().text({ itemID = 2589 }, "item:2589"), 120, "market value")

@@ -171,6 +171,11 @@ local function Start()
                 craft:SetPoint("TOPLEFT", anchor, "BOTTOMLEFT", 0, -4)
             end
         end,
+        resetSettings = function()
+            local db = DB()
+            db.rowPrice, db.craftCost = nil, nil
+            RefreshAll()
+        end,
     })
     API.RegisterRowDecorator({ id = KEY, slot = "price", label = L["DECOR_LABEL"], text = RowText })
     if ns.Crafts then ns.Crafts.Start() end
