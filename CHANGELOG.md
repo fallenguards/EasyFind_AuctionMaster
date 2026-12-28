@@ -2,7 +2,7 @@
 
 ## [1.1.0] - 2026-12-25
 
-- Recipe rows show what one craft's materials cost at AuctionMaster's market value, or its lowest price when your item rows show that, and the profit or loss when its item sells, after the auction house's 5% cut. Their tooltip lists each material's price (toggle off Craft cost on recipe rows in its settings). On retail and WoW Forever (EasyFind 5.17.0).
+- Recipe rows show what one craft's materials cost at AuctionMaster's market value, or its lowest price when your item rows show that, and the profit or loss when its item sells, after the auction house's 5% cut. Their tooltip lists each material's price (toggle off "Craft cost on recipe rows" in its settings). On retail and WoW Forever (EasyFind 5.17.0).
 - With another price extension installed, such as EasyFind: TradeSkillMaster Extension or EasyFind: Auctionator Extension, this extension's settings page has Row prices from, where you pick whose prices the rows show (EasyFind 5.17.0).
 - When EasyFind is older than 5.17.0, one chat line at login says the newest features need the update. Everything else keeps working.
 
