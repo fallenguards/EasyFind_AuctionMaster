@@ -77,14 +77,27 @@ local function RowPriceKind()
     return DEFAULT_ROW_PRICE
 end
 
+-- Seconds after which a price counts as old.
+local OLD = 7 * 86400
+
 -- The link when the row has one (gear is priced per item level), else
--- the id: copper, nil when AuctionMaster does not know it.
+-- the id: copper, nil when AuctionMaster does not know it; orange when old.
 local function RowText(row, link)
     local kind = RowPriceKind()
     if kind == "off" then return nil end
     local item = link or row.itemID
     if not item then return nil end
-    return AM[kind](item)
+    local value = AM[kind](item)
+    if not value then return nil end
+    return value, (AM.age(item) or 0) >= OLD and "warn" or nil
+end
+
+-- Why a price is orange, under the row's tooltip.
+local function OldLine(row, link, tooltip)
+    local item = link or row.itemID
+    if RowPriceKind() == "off" or not item or not AM[RowPriceKind()](item) then return end
+    if (AM.age(item) or 0) < OLD then return end
+    tooltip:AddLine(sformat(L["OLD_PRICE_FMT"], AgeText(item)), 1, 0.82, 0, true)
 end
 
 -- ==== Notes' shopping lists ==================================================
@@ -177,7 +190,7 @@ local function Start()
             RefreshAll()
         end,
     })
-    API.RegisterRowDecorator({ id = KEY, slot = "price", label = L["DECOR_LABEL"], text = RowText })
+    API.RegisterRowDecorator({ id = KEY, slot = "price", label = L["DECOR_LABEL"], text = RowText, tooltip = OldLine })
     if ns.Crafts then ns.Crafts.Start() end
     API.RegisterPriceSource(KEY, { label = L["EXT_NAME"], sources = PRICE_KINDS, price = ListPrice })
     if API.RegisterItemSources then API.RegisterItemSources(KEY, SourceRows) end

@@ -32,6 +32,27 @@ function tests.row_withoutLink_usesItsId()
     H.assertNil(w:decorator().text({ name = "Not an item" }), "a row without an item")
 end
 
+-- A price from a scan a week or more back stands out, and says why.
+function tests.row_oldPrice_isOrange_andSaysHowOld()
+    local data = H.AmData()
+    local w = H.load({ amData = data }):login()
+    local d = w:decorator()
+    local lines = {}
+    local tt = { AddLine = function(_, text) lines[#lines + 1] = text end }
+    local _, state = d.text({ itemID = 2589 }, "item:2589")
+    H.assertNil(state, "two hours old: as ever")
+    d.tooltip({ itemID = 2589 }, "item:2589", tt)
+    H.assertEq(#lines, 0)
+    data.age[2589] = 9 * 86400
+    local value, old = d.text({ itemID = 2589 }, "item:2589")
+    H.assertEq(value, 120)
+    H.assertEq(old, "warn")
+    d.tooltip({ itemID = 2589 }, "item:2589", tt)
+    H.assertEq(lines[1], "This AuctionMaster price is old: seen 9 days ago.")
+    d.tooltip({ itemID = 999 }, "item:999", tt)
+    H.assertEq(#lines, 1, "no price: no line")
+end
+
 function tests.row_unknownItem_showsNothing()
     local w = H.load():login()
     H.assertNil(w:decorator().text({ itemID = 999 }, "item:999"), "never a made-up price")

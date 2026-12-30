@@ -9,6 +9,7 @@ L["EXT_NAME"] = "AuctionMaster"
 L["CHAT_PREFIX"] = "EasyFind [AuctionMaster]"
 L["EXT_DESC"] = "AuctionMaster's prices on EasyFind's item rows."
 L["DECOR_LABEL"] = "AuctionMaster price"
+L["OLD_PRICE_FMT"] = "This AuctionMaster price is old: %s."
 L["SETTINGS_HINT"] = "Prices from AuctionMaster's scans, on item rows, Notes' shopping lists and an item's sources."
 
 L["OPT_ROW_PRICE"] = "Price on item rows"
