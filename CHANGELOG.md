@@ -1,5 +1,9 @@
 # Changelog
 
+## [1.3.0] - 2026-12-31
+
+- A price AuctionMaster last saw a week or more ago is now orange beside an item in the search, and the item's tooltip says how old the price is.
+
 ## [1.2.0] - 2026-12-29
 
 - @profit lists your own recipes that sell for more than their materials cost at AuctionMaster's prices, the biggest gain first. It needs EasyFind 5.17.0 or later.
